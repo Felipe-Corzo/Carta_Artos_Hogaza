@@ -202,7 +202,7 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
     <div class="incl">
       <span><strong>Sándwich:</strong> hogaza dorada con mantequilla y queso mozzarella incluidos.</span>
       <span><strong>Pasta:</strong> en salsa cremosa de quesos o criolla, a tu elección, y acompañada de hogaza. El precio cambia según la salsa.</span>
-      <span>Cada topping tiene su precio. Las salsas adicionales, los acompañamientos, los postres y las bebidas se cobran aparte.</span>
+      <span>Cada topping tiene su precio. Las salsas no tienen costo. Los acompañamientos, los postres y las bebidas se cobran aparte.</span>
     </div>
     <p class="note">El total es solo una guía para ti. No envía pedidos: cuando estés listo, díselo a tu mesero.</p>
   </div>
@@ -217,6 +217,7 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
       <button type="button" data-target="acomp">Acompañamientos</button>
       <button type="button" data-target="postres">Postres</button>
       <button type="button" data-target="bebidas">Bebidas</button>
+      <button type="button" data-target="gaseosas">Gaseosas</button>
     </div>
     <button type="button" id="theme" aria-label="Cambiar entre modo claro y oscuro"></button>
   </div>
@@ -249,7 +250,7 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
 
   <section id="salsas">
     <div class="sec-head"><p class="eyebrow">Paso 3</p><h2 class="title">Salsas</h2></div>
-    <p class="sec-note">Salsas adicionales, se cobran aparte.</p>
+    <p class="sec-note">Sin costo. Elige las que quieras.</p>
     <div class="panel" id="list-salsas"></div>
   </section>
 
@@ -266,6 +267,11 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
   <section id="bebidas">
     <div class="sec-head"><p class="eyebrow">Para acompañar</p><h2 class="title">Bebidas</h2></div>
     <div class="groups" id="groups-bebidas"></div>
+  </section>
+
+  <section id="gaseosas">
+    <div class="sec-head"><p class="eyebrow">Frías</p><h2 class="title">Gaseosas</h2></div>
+    <div class="groups" id="groups-gaseosas"></div>
   </section>
 
 </main>
@@ -297,9 +303,13 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
     { title: "Frescos", items: [["Tomate en rodajas", 3000], ["Cherrys confitados", 4500], ["Lechuga", 3000], ["Rúgula", 3000], ["Baby mix", 3000], ["Pepinillos", 3500], ["Cebolla cruda", 2000]] },
     { title: "Complementos", items: [["Champiñones", 4500], ["Cebolla caramelizada", 3000], ["Chimichurri", 4500], ["Jalapeños", 2500], ["Maíz dulce", 2500]] }
   ];
-  var SALSAS = [["Salsa de la casa", 2000], ["Salsa tártara", 2000], ["Salsa rosada", 2000], ["Salsa de piña", 2000], ["Salsa cheddar", 3000]];
-  var ACOMP = [["Bastones de papa frita", 4000], ["Rodajas de papa amarilla", 4000], ["Platanitos crujientes", 4000]];
+  var SALSAS = [["Salsa de la casa", 0], ["Salsa tártara", 0], ["Salsa rosada", 0], ["Salsa de piña", 0], ["Salsa cheddar", 0]];
+  var ACOMP = [["Rodajas de papa amarilla", 4000], ["Platanitos crujientes", 4000]];
   var POSTRES = [["Rollo de fruta (unidad)", 8000]];
+  var GASEOSAS = [
+    { title: "Gaseosas grandes", items: [["Quatro 1,5 L", 6500], ["Coca-Cola 2 L", 7000], ["Coca-Cola 1,5 L", 8000], ["Coca-Cola 1 L", 6500]] },
+    { title: "Gaseosas personales", items: [["Quatro 400 ml", 3500], ["Coca-Cola Zero 400 ml", 4000], ["Coca-Cola en lata", 4000], ["Coca-Cola 350 ml", 3500], ["Sprite 400 ml", 3500], ["Agua manzana", 3500], ["Agua 600 ml", 2500]] }
+  ];
   var DRINKS = [
     { title: "Jugos en agua", items: [["Fresa", 6500], ["Mora", 6500], ["Mango", 6500]] },
     { title: "Jugos en leche", items: [["Fresa", 8500], ["Mora", 8500], ["Mango", 8500]] },
@@ -316,10 +326,10 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
     var attrs = ' type="' + o.type + '" id="' + id + '" name="' + (o.name || id) + '" data-label="' + esc(o.label) + '"' +
       (o.price != null ? ' data-price="' + o.price + '"' : "") + ' data-cat="' + (o.cat || "") + '"' + (o.extra || "") + (o.checked ? " checked" : "");
     return '<label class="' + cls + '" for="' + id + '"><input' + attrs + '><span class="box"></span>' +
-      '<span class="n">' + esc(o.label) + '</span>' + (o.price != null ? '<span class="dots"></span><span class="price">' + money(o.price) + '</span>' : "") + '</label>';
+      '<span class="n">' + esc(o.label) + '</span>' + (o.price != null && !o.free ? '<span class="dots"></span><span class="price">' + money(o.price) + '</span>' : "") + '</label>';
   }
-  function checks(items, cat) {
-    return items.map(function (i) { return opt({ type: "checkbox", label: i[0], price: i[1], cat: cat }); }).join("");
+  function checks(items, cat, free) {
+    return items.map(function (i) { return opt({ type: "checkbox", label: i[0], price: i[1], cat: cat, free: free }); }).join("");
   }
 
   document.getElementById("opts-sandwich").innerHTML = SANDWICH.map(function (b) { return opt({ type: "radio", name: "base", label: b.name, price: b.price, cat: "base", big: true }); }).join("");
@@ -327,6 +337,10 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
   document.getElementById("opts-pastasauce").innerHTML = SAUCES.map(function (s, i) { return opt({ type: "radio", name: "pastasauce", label: s.label, checked: i === 0, cat: "pastasauce", extra: ' data-key="' + s.key + '"' }); }).join("");
   document.getElementById("groups-bebidas").innerHTML = DRINKS.map(function (g) {
     return '<div class="panel"><h3 class="sub"><span>' + esc(g.title) + '</span> <small>' + g.items.length + '</small></h3>' + checks(g.items.map(function (i) { return [(g.title.indexOf("Jugos") === 0 ? "Jugo de " + i[0].toLowerCase() + " " + g.title.slice(6) : i[0]), i[1]]; }), "Bebida") + '</div>';
+  }).join("");
+
+  document.getElementById("groups-gaseosas").innerHTML = GASEOSAS.map(function (g) {
+    return '<div class="panel"><h3 class="sub"><span>' + esc(g.title) + '</span> <small>' + g.items.length + '</small></h3>' + checks(g.items, "Gaseosa") + '</div>';
   }).join("");
 
   function syncPasta() {
@@ -342,7 +356,7 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
   document.getElementById("groups").innerHTML = GROUPS.map(function (g) {
     return '<div class="panel"><h3 class="sub"><span>' + esc(g.title) + '</span> <small>' + g.items.length + '</small></h3>' + checks(g.items, "Topping") + '</div>';
   }).join("");
-  document.getElementById("list-salsas").innerHTML = checks(SALSAS, "Salsa");
+  document.getElementById("list-salsas").innerHTML = checks(SALSAS, "Salsa", true);
   document.getElementById("list-acomp").innerHTML = checks(ACOMP, "Acompañamiento");
   document.getElementById("list-postres").innerHTML = checks(POSTRES, "Postre");
 
@@ -375,7 +389,7 @@ footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line);
       detail.innerHTML = '<p class="empty">Aún no has elegido nada. Empieza por una base.</p>';
     } else {
       detail.innerHTML = "<ul>" + lines.map(function (l) {
-        return '<li><span class="n">' + esc(l.label) + '<small>' + esc(l.note) + '</small></span><span class="dots"></span><span class="price">' + (l.price ? money(l.price) : "Incluida") + '</span></li>';
+        return '<li><span class="n">' + esc(l.label) + '<small>' + esc(l.note) + '</small></span><span class="dots"></span><span class="price">' + (l.price ? money(l.price) : (l.note === "Salsa" ? "Sin costo" : "Incluida")) + '</span></li>';
       }).join("") + "</ul>";
     }
   }
